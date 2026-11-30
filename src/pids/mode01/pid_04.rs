@@ -7,7 +7,6 @@ use crate::{
 
 pub struct CalculatedEngineLoad;
 impl Pid for CalculatedEngineLoad {
-    const MODE: u8 = MODE_01;
     const PID: u8 = PID_04;
     const NAME: &'static str = PID_04_NAME;
     const UNIT: Option<&'static str> = PERCENTAGE;
