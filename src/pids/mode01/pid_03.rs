@@ -46,8 +46,8 @@ impl Pid for FuelSystemStatus {
     type Value = FuelSystemStatusValue;
 
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
-        let a = *data.first().ok_or(PidError::TooShort)?;
-        let b = *data.get(1).ok_or(PidError::TooShort)?;
+        let a = data.first().copied().ok_or(PidError::TooShort)?;
+        let b = data.get(1).copied().ok_or(PidError::TooShort)?;
 
         Ok(FuelSystemStatusValue {
             bank1: a.into(),
