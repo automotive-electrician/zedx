@@ -13,7 +13,7 @@ impl Pid for FuelPressure {
 
     type Value = u16;
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
-        let a = *data.first().ok_or(PidError::TooShort)?;
+        let a = data.first().copied().ok_or(PidError::TooShort)?;
         Ok(u16::from(a) * 3)
     }
 }

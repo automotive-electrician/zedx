@@ -13,7 +13,7 @@ impl Pid for ShortTermFuelTrimBank2 {
 
     type Value = f32;
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
-        let a = *data.first().ok_or(PidError::TooShort)?;
+        let a = data.first().copied().ok_or(PidError::TooShort)?;
         Ok((f32::from(a) * 0.78125) - 100.00)
     }
 }
