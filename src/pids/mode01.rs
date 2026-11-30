@@ -1,6 +1,11 @@
 use crate::{
     consts::mode01::MODE_01,
-    pids::mode01::{pid_01::MonitorStatusValue, pid_03::FuelSystemStatusValue},
+    pids::mode01::{
+        pid_01::MonitorStatusValue, pid_1c::ObdStandard, pid_1d::OxygenSensorsPresentIn4BanksValue,
+        pid_1e::AuxiliaryInputStatusValue, pid_03::FuelSystemStatusValue,
+        pid_12::CommandedSecondaryAirStatusValue, pid_13::OxygenSensorsPresentIn2BanksValue,
+        pid_14_15_16_17_18_19_1a_1b::OxygenSensorsValue,
+    },
 };
 
 pub mod pid_01;
@@ -12,22 +17,48 @@ pub mod pid_07;
 pub mod pid_08;
 pub mod pid_09;
 pub mod pid_0a;
+pub mod pid_0b;
 pub mod pid_0c;
+pub mod pid_0d;
+pub mod pid_0e;
+pub mod pid_0f;
+pub mod pid_10;
+pub mod pid_11;
+pub mod pid_12;
+pub mod pid_13;
+pub mod pid_14_15_16_17_18_19_1a_1b;
+pub mod pid_1c;
+pub mod pid_1d;
+pub mod pid_1e;
+pub mod pid_1f;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PidValue {
     U8(u8),
+    I8(i8),
     U16(u16),
     F32(f32),
     I16(i16),
     U32(u32),
     MonitorStatus(MonitorStatusValue),
     FuelSystemStatus(FuelSystemStatusValue),
+    CommandedSecondaryAirStatus(CommandedSecondaryAirStatusValue),
+    OxygenSensorsPresentIn2Banks(OxygenSensorsPresentIn2BanksValue),
+    OxygenSensors(OxygenSensorsValue),
+    ObdStandard(ObdStandard),
+    OxygenSensorsPresentIn4Banks(OxygenSensorsPresentIn4BanksValue),
+    AuxiliaryInputStatus(AuxiliaryInputStatusValue),
 }
 
 impl From<u8> for PidValue {
     fn from(v: u8) -> Self {
         Self::U8(v)
+    }
+}
+
+impl From<i8> for PidValue {
+    fn from(v: i8) -> Self {
+        Self::I8(v)
     }
 }
 
@@ -64,6 +95,42 @@ impl From<MonitorStatusValue> for PidValue {
 impl From<FuelSystemStatusValue> for PidValue {
     fn from(v: FuelSystemStatusValue) -> Self {
         Self::FuelSystemStatus(v)
+    }
+}
+
+impl From<CommandedSecondaryAirStatusValue> for PidValue {
+    fn from(v: CommandedSecondaryAirStatusValue) -> Self {
+        Self::CommandedSecondaryAirStatus(v)
+    }
+}
+
+impl From<OxygenSensorsPresentIn2BanksValue> for PidValue {
+    fn from(v: OxygenSensorsPresentIn2BanksValue) -> Self {
+        Self::OxygenSensorsPresentIn2Banks(v)
+    }
+}
+
+impl From<OxygenSensorsValue> for PidValue {
+    fn from(v: OxygenSensorsValue) -> Self {
+        Self::OxygenSensors(v)
+    }
+}
+
+impl From<ObdStandard> for PidValue {
+    fn from(v: ObdStandard) -> Self {
+        PidValue::ObdStandard(v)
+    }
+}
+
+impl From<OxygenSensorsPresentIn4BanksValue> for PidValue {
+    fn from(v: OxygenSensorsPresentIn4BanksValue) -> Self {
+        Self::OxygenSensorsPresentIn4Banks(v)
+    }
+}
+
+impl From<AuxiliaryInputStatusValue> for PidValue {
+    fn from(v: AuxiliaryInputStatusValue) -> Self {
+        Self::AuxiliaryInputStatus(v)
     }
 }
 
