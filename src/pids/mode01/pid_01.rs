@@ -1,4 +1,4 @@
-// Monitor status since DTCs cleared. (Includes malfunction indicator lamp (MIL), status and number of DTCs, components tests, DTC readiness checks)
+// Monitor status since DTCs cleared.
 
 use crate::{
     consts::mode01::{MODE_01, names::PID_01_NAME, pids::PID_01},
@@ -20,22 +20,21 @@ pub struct MonitorStatusValue {
     pub misfire_incomplete: bool,
     pub fuel_system_incomplete: bool,
     pub comprehensive_incomplete: bool,
-    // pub c: u8,
-    // pub d: u8,
+    pub c: u8,
+    pub d: u8,
 }
 
 impl Pid for MonitorStatusSinceDTCsCleared {
-    const MODE: u8 = MODE_01;
     const PID: u8 = PID_01;
     const NAME: &'static str = PID_01_NAME;
     const UNIT: Option<&'static str> = None;
 
     type Value = MonitorStatusValue;
     fn decode(data: &[u8]) -> Result<MonitorStatusValue, PidError> {
-        let a = *data.first().ok_or(PidError::TooShort)?;
-        let b = *data.get(1).ok_or(PidError::TooShort)?;
-        let b = *data.get(2).ok_or(PidError::TooShort)?;
-        let b = *data.get(3).ok_or(PidError::TooShort)?;
+        let a = data.first().copied().ok_or(PidError::TooShort)?;
+        let b = data.get(1).copied().ok_or(PidError::TooShort)?;
+        let c = data.get(2).copied().ok_or(PidError::TooShort)?;
+        let d = data.get(3).copied().ok_or(PidError::TooShort)?;
 
         Ok(MonitorStatusValue {
             mil_on: a & 0x80 != 0,
@@ -47,8 +46,8 @@ impl Pid for MonitorStatusSinceDTCsCleared {
             misfire_incomplete: b & 0x10 != 0,
             fuel_system_incomplete: b & 0x20 != 0,
             comprehensive_incomplete: b & 0x40 != 0,
-            // c,
-            // d,
+            c,
+            d,
         })
     }
 }
