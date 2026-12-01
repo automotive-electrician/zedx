@@ -17,3 +17,45 @@ impl Pid for IntakeManifoldAbsolutePressure {
         Ok(a)
     }
 }
+
+// Decode
+#[cfg(test)]
+mod process_test {
+    use crate::pids::mode01::{Pid, pid_0b::IntakeManifoldAbsolutePressure};
+
+    #[test]
+    fn standard_data() {
+        let data = [0x03, 0x41, 0x0B, 0x98, 0x02, 0x00, 0x00, 0xAA];
+        println!("{:#?}", IntakeManifoldAbsolutePressure::process(&data))
+    }
+
+    #[test]
+    fn wrong_mode_data() {
+        let data = [0x03, 0x40, 0x0B, 0x98, 0x02, 0x00, 0x00, 0xAA];
+        println!("{:#?}", IntakeManifoldAbsolutePressure::process(&data))
+    }
+
+    #[test]
+    fn wrong_pid_data() {
+        let data = [0x03, 0x41, 0x22, 0x98, 0x02, 0x00, 0x00, 0xAA];
+        println!("{:#?}", IntakeManifoldAbsolutePressure::process(&data))
+    }
+
+    #[test]
+    fn bad_length_data() {
+        let data = [0x04, 0x41];
+        println!("{:#?}", IntakeManifoldAbsolutePressure::process(&data))
+    }
+
+    #[test]
+    fn not_single_frame_data() {
+        let data = [0x10, 0x41, 0x0B, 0x98, 0x02, 0x00, 0x00, 0xAA];
+        println!("{:#?}", IntakeManifoldAbsolutePressure::process(&data))
+    }
+
+    #[test]
+    fn not_single_frame_data2() {
+        let data = [0x10, 0x41, 0x0B, 0x98, 0x02, 0x00, 0x00, 0xAA, 0xAA, 0xDD];
+        println!("{:#?}", IntakeManifoldAbsolutePressure::process(&data))
+    }
+}
