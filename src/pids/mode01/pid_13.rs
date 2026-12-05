@@ -20,11 +20,13 @@ pub struct OxygenSensorsPresentIn2BanksValue {
 pub struct OxygenSensorsPresentIn2Banks;
 impl Pid for OxygenSensorsPresentIn2Banks {
     const PID: u8 = PID_13;
+    const DATA_LEN: Option<usize> = Some(1);
     const NAME: &'static str = PID_13_NAME;
     const UNIT: Option<&'static str> = None;
 
     type Value = OxygenSensorsPresentIn2BanksValue;
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
+        Self::validate_data_len(data)?;
         let a = data.first().copied().ok_or(PidError::TooShort)?;
         Ok(OxygenSensorsPresentIn2BanksValue {
             bank1_sensor1: a & 0x01 != 0,

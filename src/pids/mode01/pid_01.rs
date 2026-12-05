@@ -26,11 +26,13 @@ pub struct MonitorStatusValue {
 
 impl Pid for MonitorStatusSinceDTCsCleared {
     const PID: u8 = PID_01;
+    const DATA_LEN: Option<usize> = Some(4);
     const NAME: &'static str = PID_01_NAME;
     const UNIT: Option<&'static str> = None;
 
     type Value = MonitorStatusValue;
     fn decode(data: &[u8]) -> Result<MonitorStatusValue, PidError> {
+        Self::validate_data_len(data)?;
         let a = data.first().copied().ok_or(PidError::TooShort)?;
         let b = data.get(1).copied().ok_or(PidError::TooShort)?;
         let c = data.get(2).copied().ok_or(PidError::TooShort)?;

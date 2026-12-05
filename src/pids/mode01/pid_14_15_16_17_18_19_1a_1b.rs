@@ -32,11 +32,13 @@ pub struct OxygenSensorsValue {
 pub struct OxygenSensor<const P: u8>;
 impl<const P: u8> Pid for OxygenSensor<P> {
     const PID: u8 = P;
+    const DATA_LEN: Option<usize> = Some(2);
     const NAME: &'static str = o2_name(P);
     const UNIT: Option<&'static str> = None;
 
     type Value = OxygenSensorsValue;
     fn decode(data: &[u8]) -> Result<OxygenSensorsValue, PidError> {
+        Self::validate_data_len(data)?;
         let a = data.first().copied().ok_or(PidError::TooShort)?;
         let b = data.get(1).copied().ok_or(PidError::TooShort)?;
 

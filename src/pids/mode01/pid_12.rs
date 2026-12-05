@@ -17,11 +17,13 @@ pub struct CommandedSecondaryAirStatusValue {
 pub struct CommandedSecondaryAirStatus;
 impl Pid for CommandedSecondaryAirStatus {
     const PID: u8 = PID_12;
+    const DATA_LEN: Option<usize> = Some(1);
     const NAME: &'static str = PID_12_NAME;
     const UNIT: Option<&'static str> = None;
 
     type Value = CommandedSecondaryAirStatusValue;
     fn decode(data: &[u8]) -> Result<CommandedSecondaryAirStatusValue, PidError> {
+        Self::validate_data_len(data)?;
         let a = data.first().copied().ok_or(PidError::TooShort)?;
         Ok(CommandedSecondaryAirStatusValue {
             upstream: a & 0x01 != 0,
