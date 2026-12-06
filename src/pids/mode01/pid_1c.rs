@@ -130,13 +130,11 @@ pub struct ObdStandardPid;
 impl Pid for ObdStandardPid {
     const MODE: u8 = 0x01;
     const PID: u8 = PID_1C;
-    const DATA_LEN: Option<usize> = Some(1);
     const NAME: &'static str = PID_1C_NAME;
     const UNIT: Option<&'static str> = None;
 
     type Value = ObdStandard;
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
-        Self::validate_data_len(data)?;
         let a = *data.first().ok_or(PidError::TooShort)?;
         Ok(ObdStandard::from_byte(a))
     }

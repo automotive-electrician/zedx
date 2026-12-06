@@ -10,14 +10,12 @@ impl<const P: u8, const START_PID: u8, const END_PID: u8> Pid
 {
     const MODE: u8 = MODE_01;
     const PID: u8 = P;
-    const DATA_LEN: Option<usize> = Some(4);
     const NAME: &'static str = "Supported PIDs";
     const UNIT: Option<&'static str> = None;
 
     type Value = u32;
 
     fn decode(data: &[u8]) -> Result<u32, PidError> {
-        Self::validate_data_len(data)?;
         Ok(u32::from_be_bytes([data[0], data[1], data[2], data[3]]))
     }
 }

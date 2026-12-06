@@ -40,25 +40,10 @@ pub enum PidError {
 pub trait Pid {
     const MODE: u8 = MODE_01;
     const PID: u8;
-    const DATA_LEN: Option<usize> = None;
     const NAME: &'static str;
     const UNIT: Option<&'static str>;
 
     type Value: Into<PidValue>;
-
-    fn validate_data_len(data: &[u8]) -> Result<(), PidError> {
-        let Some(expected_len) = Self::DATA_LEN else {
-            return Ok(());
-        };
-
-        if data.len() < expected_len {
-            return Err(PidError::TooShort);
-        }
-        if data.len() > expected_len {
-            return Err(PidError::BadLength);
-        }
-        Ok(())
-    }
 
     fn strip_pci<'a>(raw_frame: &'a [u8]) -> Result<&'a [u8], PidError> {
         if raw_frame.is_empty() {
@@ -114,7 +99,6 @@ pub trait Pid {
     fn process(raw_frame: &[u8]) -> Result<PidValue, PidError> {
         let payload = Self::strip_pci(raw_frame)?;
         let data = Self::validate_response(payload)?;
-        Self::validate_data_len(data)?;
         let value = Self::decode(data)?;
         Ok(value.into())
     }

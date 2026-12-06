@@ -40,14 +40,12 @@ pub struct FuelSystemStatusValue {
 
 impl Pid for FuelSystemStatus {
     const PID: u8 = PID_03;
-    const DATA_LEN: Option<usize> = Some(2);
     const NAME: &'static str = PID_03_NAME;
     const UNIT: Option<&'static str> = None;
 
     type Value = FuelSystemStatusValue;
 
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
-        Self::validate_data_len(data)?;
         let a = data.first().copied().ok_or(PidError::TooShort)?;
         let b = data.get(1).copied().ok_or(PidError::TooShort)?;
 
