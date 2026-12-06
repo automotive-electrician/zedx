@@ -1,13 +1,57 @@
 use crate::consts::mode01::MODE_01;
 
+pub mod pid_05;
+pub mod pid_0a;
 pub mod pid_0c;
 pub mod pid_0d;
 pub mod pid_0e;
 pub mod pid_0f;
 
-mod value;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum PidValue {
+    U8(u8),
+    I8(i8),
+    U16(u16),
+    F32(f32),
+    I16(i16),
+    U32(u32),
+}
 
-pub use value::PidValue;
+impl From<u8> for PidValue {
+    fn from(v: u8) -> Self {
+        Self::U8(v)
+    }
+}
+
+impl From<i8> for PidValue {
+    fn from(v: i8) -> Self {
+        Self::I8(v)
+    }
+}
+
+impl From<u16> for PidValue {
+    fn from(v: u16) -> Self {
+        Self::U16(v)
+    }
+}
+
+impl From<f32> for PidValue {
+    fn from(v: f32) -> Self {
+        Self::F32(v)
+    }
+}
+
+impl From<i16> for PidValue {
+    fn from(v: i16) -> Self {
+        Self::I16(v)
+    }
+}
+
+impl From<u32> for PidValue {
+    fn from(v: u32) -> Self {
+        Self::U32(v)
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PidError {
@@ -17,6 +61,16 @@ pub enum PidError {
     WrongMode,
     WrongPid,
     NegativeResponse(u8),
+}
+
+pub fn bytes<const N: usize>(data: &[u8]) -> Result<[u8; N], PidError> {
+    <[u8; N]>::try_from(data).map_err(|_| {
+        if data.len() < N {
+            PidError::TooShort
+        } else {
+            PidError::BadLength
+        }
+    })
 }
 
 pub trait Pid {
@@ -83,5 +137,23 @@ pub trait Pid {
         let data = Self::validate_response(payload)?;
         let value = Self::decode(data)?;
         Ok(value.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::pids::mode01::{Pid, pid_0c::EngineSpeed};
+
+    #[test]
+    fn strip_pci_test() {
+        let raw_frame = [
+            0x04, 0x41, 0x0C, 0x0F, 0x08, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA,
+        ];
+
+        println!("{:#?}", EngineSpeed::strip_pci(&raw_frame));
+        assert_eq!(
+            EngineSpeed::strip_pci(&raw_frame),
+            Ok(&[0x41, 0x0C, 0x0F, 0x08][..])
+        );
     }
 }

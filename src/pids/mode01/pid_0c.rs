@@ -1,8 +1,8 @@
 // Engine Speed (RPM)
 
 use crate::{
-    consts::mode01::{MODE_01, names::PID_0C_NAME, pids::PID_0C, units::RPM},
-    pids::mode01::{Pid, PidError},
+    consts::mode01::{names::PID_0C_NAME, pids::PID_0C, units::RPM},
+    pids::mode01::{Pid, PidError, bytes},
 };
 
 pub struct EngineSpeed;
@@ -13,8 +13,7 @@ impl Pid for EngineSpeed {
 
     type Value = f32;
     fn decode(data: &[u8]) -> Result<f32, PidError> {
-        let a = data.first().copied().ok_or(PidError::TooShort)?;
-        let b = data.get(1).copied().ok_or(PidError::TooShort)?;
+        let [a, b] = bytes::<2>(data)?;
         Ok(f32::from(u16::from_be_bytes([a, b])) * 0.25)
     }
 }

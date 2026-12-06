@@ -2,7 +2,7 @@
 
 use crate::{
     consts::mode01::{names::PID_0F_NAME, pids::PID_0F, units::CELSIUS},
-    pids::mode01::{Pid, PidError},
+    pids::mode01::{Pid, PidError, bytes},
 };
 
 pub struct IntakeAirTemperature;
@@ -13,7 +13,7 @@ impl Pid for IntakeAirTemperature {
 
     type Value = i16;
     fn decode(data: &[u8]) -> Result<i16, PidError> {
-        let a = data.first().copied().ok_or(PidError::TooShort)?;
+        let [a] = bytes::<1>(data)?;
         Ok(i16::from(a) - 40)
     }
 }

@@ -2,7 +2,7 @@
 
 use crate::{
     consts::mode01::{names::PID_0D_NAME, pids::PID_0D, units::KILIMETRES_PER_HOUR},
-    pids::mode01::{Pid, PidError},
+    pids::mode01::{Pid, PidError, bytes},
 };
 
 pub struct VehicleSpeed;
@@ -13,7 +13,7 @@ impl Pid for VehicleSpeed {
 
     type Value = u8;
     fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
-        let a = data.first().copied().ok_or(PidError::TooShort)?;
+        let [a] = bytes::<1>(data)?;
         Ok(a)
     }
 }
