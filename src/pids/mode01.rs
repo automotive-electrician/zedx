@@ -1,28 +1,10 @@
 use crate::consts::mode01::MODE_01;
 
-pub mod pid_01;
-pub mod pid_03;
-pub mod pid_04;
-pub mod pid_05;
-pub mod pid_06;
-pub mod pid_07;
-pub mod pid_08;
-pub mod pid_09;
-pub mod pid_0a;
-pub mod pid_0b;
 pub mod pid_0c;
 pub mod pid_0d;
 pub mod pid_0e;
 pub mod pid_0f;
-pub mod pid_10;
-pub mod pid_11;
-pub mod pid_12;
-pub mod pid_13;
-pub mod pid_14_15_16_17_18_19_1a_1b;
-pub mod pid_1c;
-pub mod pid_1d;
-pub mod pid_1e;
-pub mod pid_1f;
+
 mod value;
 
 pub use value::PidValue;
