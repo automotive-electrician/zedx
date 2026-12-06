@@ -1,14 +1,8 @@
-use crate::{
-    consts::mode01::{MODE_01, pids::PID_00},
-    pids::mode01::{Pid, PidError},
-};
+use crate::pids::mode01::{Pid, PidError};
 
-pub struct SupportedPids<const P: u8, const START_PID: u8, const END_PID: u8>;
+pub struct SupportedPids<const P: u8>;
 
-impl<const P: u8, const START_PID: u8, const END_PID: u8> Pid
-    for SupportedPids<P, START_PID, END_PID>
-{
-    const MODE: u8 = MODE_01;
+impl<const P: u8> Pid for SupportedPids<P> {
     const PID: u8 = P;
     const NAME: &'static str = "Supported PIDs";
     const UNIT: Option<&'static str> = None;
@@ -20,19 +14,25 @@ impl<const P: u8, const START_PID: u8, const END_PID: u8> Pid
     }
 }
 
-impl<const P: u8, const START_PID: u8, const END_PID: u8> SupportedPids<P, START_PID, END_PID> {
+impl<const P: u8> SupportedPids<P> {
     pub fn is_supported(mask: u32, target_pid: u8) -> bool {
-        if target_pid < START_PID || target_pid > END_PID {
+        if target_pid <= P {
             return false;
         }
-        let bit = END_PID - target_pid;
-        (mask & (1 << bit)) != 0
+
+        let offset = target_pid - P;
+        if offset > 0x20 {
+            return false;
+        }
+
+        mask & (1u32 << (0x20 - offset)) != 0
     }
 }
 
-pub type SupportedPid01to20 = SupportedPids<0x00, 0x01, 0x20>;
-pub type SupportedPid21to40 = SupportedPids<0x20, 0x21, 0x40>;
-pub type SupportedPid41to60 = SupportedPids<0x40, 0x41, 0x60>;
-pub type SupportedPid61to80 = SupportedPids<0x60, 0x61, 0x80>;
-pub type SupportedPid81toA0 = SupportedPids<0x80, 0x81, 0xA0>;
-pub type SupportedPidA1toC0 = SupportedPids<0xA0, 0xA1, 0xC0>;
+pub type SupportedPid01to20 = SupportedPids<0x00>;
+pub type SupportedPid21to40 = SupportedPids<0x20>;
+pub type SupportedPid41to60 = SupportedPids<0x40>;
+pub type SupportedPid61to80 = SupportedPids<0x60>;
+pub type SupportedPid81toA0 = SupportedPids<0x80>;
+pub type SupportedPidA1toC0 = SupportedPids<0xA0>;
+pub type SupportedPidC1toE0 = SupportedPids<0xC0>;
