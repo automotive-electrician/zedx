@@ -1,6 +1,6 @@
-#[allow(unused)]
+// #[allow(unused)]
 pub mod can;
-#[allow(unused)]
+// #[allow(unused)]
 pub mod consts;
-#[allow(unused)]
+// #[allow(unused)]
 pub mod pids;
