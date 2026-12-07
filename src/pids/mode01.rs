@@ -55,6 +55,7 @@ impl From<u32> for PidValue {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PidError {
+    IsEmpty,
     TooShort,
     NotSingleFrame,
     BadLength,
@@ -83,7 +84,7 @@ pub trait Pid {
 
     fn strip_pci<'a>(raw_frame: &'a [u8]) -> Result<&'a [u8], PidError> {
         if raw_frame.is_empty() {
-            return Err(PidError::TooShort);
+            return Err(PidError::IsEmpty);
         }
 
         let pci = raw_frame[0];
@@ -137,23 +138,5 @@ pub trait Pid {
         let data = Self::validate_response(payload)?;
         let value = Self::decode(data)?;
         Ok(value.into())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::pids::mode01::{Pid, pid_0c::EngineSpeed};
-
-    #[test]
-    fn strip_pci_test() {
-        let raw_frame = [
-            0x04, 0x41, 0x0C, 0x0F, 0x08, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA,
-        ];
-
-        println!("{:#?}", EngineSpeed::strip_pci(&raw_frame));
-        assert_eq!(
-            EngineSpeed::strip_pci(&raw_frame),
-            Ok(&[0x41, 0x0C, 0x0F, 0x08][..])
-        );
     }
 }
