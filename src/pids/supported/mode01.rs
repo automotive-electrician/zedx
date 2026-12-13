@@ -1,4 +1,4 @@
-use crate::pids::mode01::{Pid, PidError};
+use crate::pids::mode01::{Pid, PidError, bytes};
 
 pub struct SupportedPids<const P: u8>;
 
@@ -10,7 +10,7 @@ impl<const P: u8> Pid for SupportedPids<P> {
     type Value = u32;
 
     fn decode(data: &[u8]) -> Result<u32, PidError> {
-        Ok(u32::from_be_bytes([data[0], data[1], data[2], data[3]]))
+        Ok(u32::from_be_bytes(bytes::<4>(data)?))
     }
 }
 
