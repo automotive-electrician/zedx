@@ -2,24 +2,6 @@ use crate::pids::mode01::{Pid, PidError, bytes};
 
 pub struct SupportedPids<const P: u8>;
 
-pub fn discover<Error>(
-    mut read_mask: impl FnMut(u8) -> Result<u32, Error>,
-    mut on_pid: impl FnMut(u8),
-) -> Result<(), Error> {
-    for base in (0u8..=0xE0).step_by(0x20) {
-        let mask = read_mask(base)?;
-        for offset in 1..0x20 {
-            if SupportedPids::<0>::is_supported(mask, offset) {
-                on_pid(base + offset);
-            }
-        }
-        if mask & 1 == 0 {
-            break;
-        }
-    }
-    Ok(())
-}
-
 impl<const P: u8> Pid for SupportedPids<P> {
     const PID: u8 = P;
     const NAME: &'static str = "Supported PIDs";
