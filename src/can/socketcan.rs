@@ -7,7 +7,7 @@ use socketcan::{CanFilter, CanFrame, CanSocket, EmbeddedFrame, Socket, SocketOpt
 
 use crate::{
     can::error::CanError,
-    pids::mode01::{Pid, PidValue},
+    standard_pids::mode01::{Pid, PidValue},
 };
 
 const RESPONSE_ID: u32 = 0x7E8;

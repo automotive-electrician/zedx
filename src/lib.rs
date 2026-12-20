@@ -3,4 +3,4 @@ pub mod can;
 // #[allow(unused)]
 pub mod consts;
 // #[allow(unused)]
-pub mod pids;
+pub mod standard_pids;

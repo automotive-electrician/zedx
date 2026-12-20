@@ -1,4 +1,4 @@
-use crate::pids::mode01::PidError;
+use crate::standard_pids::mode01::PidError;
 
 #[derive(Debug)]
 pub enum CanError {
