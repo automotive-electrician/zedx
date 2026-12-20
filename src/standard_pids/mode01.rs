@@ -1,11 +1,7 @@
 use crate::consts::mode01::MODE_01;
 
-pub mod pid_05;
-pub mod pid_0a;
-pub mod pid_0c;
-pub mod pid_0d;
-pub mod pid_0e;
-pub mod pid_0f;
+pub mod pids_01to20;
+pub mod pids_21to40;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PidValue {
