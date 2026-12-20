@@ -12,8 +12,7 @@ use crate::{
 
 const RESPONSE_ID: u32 = 0x7E8;
 
-// 0x7F8: 11111111000, Disable 29 bit frame, Disable RTR
-const RESPONSE_MASK: u32 = 0x7F8 | 0x8000_0000 | 0x4000_0000;
+const RESPONSE_MASK: u32 = 0x7FF | 0x8000_0000 | 0x4000_0000;
 
 // احتمال تغییر شناسه در صورت جواب نگرفتن از ecu
 const REQUEST_ID: StandardId = match StandardId::new(0x7E0) {
@@ -29,7 +28,6 @@ pub struct CanBus {
 impl CanBus {
     pub fn open(interface: &str, timeout: Duration) -> Result<Self, CanError> {
         let socket = CanSocket::open(interface)?;
-        socket.set_read_timeout(timeout)?;
         socket.set_filters(&[CanFilter::new(RESPONSE_ID, RESPONSE_MASK)])?;
         Ok(Self { socket, timeout })
     }
@@ -42,8 +40,14 @@ impl CanBus {
     }
 
     fn read_response(&self, mode: u8, pid: u8) -> Result<CanFrame, CanError> {
-        let deadline = Instant::now() + self.timeout; // Instant + Duration
+        let start = Instant::now();
         loop {
+            let remaining = self.timeout.saturating_sub(start.elapsed());
+            if remaining.is_zero() {
+                return Err(CanError::Timeout);
+            }
+            self.socket
+                .set_read_timeout(remaining.max(Duration::from_micros(1)))?;
             let frame = match self.socket.read_frame() {
                 Ok(f) => f,
                 Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
@@ -52,12 +56,11 @@ impl CanBus {
                 Err(e) => return Err(e.into()),
             };
 
+            if start.elapsed() >= self.timeout {
+                return Err(CanError::Timeout);
+            }
             if is_reply(frame.data(), mode, pid) {
                 return Ok(frame);
-            }
-
-            if Instant::now() >= deadline {
-                return Err(CanError::Timeout);
             }
         }
     }
