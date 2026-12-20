@@ -7,7 +7,8 @@ use socketcan::{CanFilter, CanFrame, CanSocket, EmbeddedFrame, Socket, SocketOpt
 
 use crate::{
     can::error::CanError,
-    pids::mode01::{Pid, PidValue},
+    consts::mode01::MODE_01,
+    pids::mode01::{Pid, PidValue, strip_pci, validate_payload},
 };
 
 const RESPONSE_ID: u32 = 0x7E8;
@@ -60,6 +61,17 @@ impl CanBus {
                 return Err(CanError::Timeout);
             }
         }
+    }
+
+    pub fn query_mode01_raw<T>(
+        &self,
+        pid: u8,
+        handle: impl FnOnce(&[u8]) -> Result<T, CanError>,
+    ) -> Result<T, CanError> {
+        self.send_request(MODE_01, pid)?;
+        let frame = self.read_response(MODE_01, pid)?;
+        let payload = strip_pci(frame.data())?;
+        handle(validate_payload(payload, MODE_01, pid)?)
     }
 
     pub fn query<PID: Pid>(&self) -> Result<PidValue, CanError> {
