@@ -1,19 +1,18 @@
-// Intake air temperature
-
 use crate::{
     consts::mode01::{names::PID_0F_NAME, pids::PID_0F, units::CELSIUS},
     standard_pids::mode01::{Pid, PidError, bytes},
 };
 
 pub struct IntakeAirTemperature;
+
 impl Pid for IntakeAirTemperature {
     const PID: u8 = PID_0F;
     const NAME: &'static str = PID_0F_NAME;
     const UNIT: Option<&'static str> = CELSIUS;
 
     type Value = i16;
-    fn decode(data: &[u8]) -> Result<i16, PidError> {
-        let [a] = bytes::<1>(data)?;
-        Ok(i16::from(a) - 40)
+
+    fn decode(data: &[u8]) -> Result<Self::Value, PidError> {
+        Ok(i16::from(bytes::<1>(data)?[0]) - 40)
     }
 }

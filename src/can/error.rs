@@ -6,6 +6,7 @@ pub enum CanError {
     Timeout,
     InvalidFrame,
     Pid(PidError),
+    BadSequence,
 }
 
 impl From<std::io::Error> for CanError {

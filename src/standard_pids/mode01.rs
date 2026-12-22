@@ -78,69 +78,39 @@ pub trait Pid {
 
     type Value: Into<PidValue>;
 
-    fn strip_pci<'a>(raw_frame: &'a [u8]) -> Result<&'a [u8], PidError> {
-        strip_pci(raw_frame)
-    }
+    fn validate_response(payload: &[u8]) -> Result<&[u8], PidError> {
+        if payload.first() == Some(&0x7F) {
+            if payload.len() < 3 {
+                return Err(PidError::TooShort);
+            }
+            if payload.len() > 3 {
+                return Err(PidError::BadLength);
+            }
+            if payload[1] != Self::MODE {
+                return Err(PidError::WrongMode);
+            }
+            return Err(PidError::NegativeResponse(payload[2]));
+        }
 
-    fn validate_response<'a>(payload: &'a [u8]) -> Result<&'a [u8], PidError> {
-        validate_payload(payload, Self::MODE, Self::PID)
+        if payload.len() < 2 {
+            return Err(PidError::TooShort);
+        }
+
+        if payload[0] != Self::MODE + 0x40 {
+            return Err(PidError::WrongMode);
+        }
+
+        if payload[1] != Self::PID {
+            return Err(PidError::WrongPid);
+        }
+
+        Ok(&payload[2..])
     }
 
     fn decode(data: &[u8]) -> Result<Self::Value, PidError>;
 
-    fn process(raw_frame: &[u8]) -> Result<PidValue, PidError> {
-        let payload = Self::strip_pci(raw_frame)?;
+    fn process(payload: &[u8]) -> Result<PidValue, PidError> {
         let data = Self::validate_response(payload)?;
-        let value = Self::decode(data)?;
-        Ok(value.into())
+        Ok(Self::decode(data)?.into())
     }
-}
-
-pub(crate) fn strip_pci(raw_frame: &[u8]) -> Result<&[u8], PidError> {
-    if raw_frame.is_empty() {
-        return Err(PidError::IsEmpty);
-    }
-
-    let pci = raw_frame[0];
-    let frame_type = pci >> 4;
-    let len = (pci & 0x0F) as usize;
-
-    if frame_type != 0 {
-        return Err(PidError::NotSingleFrame);
-    }
-
-    if raw_frame.len() < 1 + len {
-        return Err(PidError::BadLength);
-    }
-
-    Ok(&raw_frame[1..1 + len])
-}
-
-pub(crate) fn validate_payload(payload: &[u8], mode: u8, pid: u8) -> Result<&[u8], PidError> {
-    if payload.first() == Some(&0x7F) {
-        if payload.len() < 3 {
-            return Err(PidError::TooShort);
-        }
-        if payload.len() > 3 {
-            return Err(PidError::BadLength);
-        }
-        if payload[1] != mode {
-            return Err(PidError::WrongMode);
-        }
-        return Err(PidError::NegativeResponse(payload[2]));
-    }
-
-    if payload.len() < 2 {
-        return Err(PidError::TooShort);
-    }
-
-    if payload[0] != mode + 0x40 {
-        return Err(PidError::WrongMode);
-    }
-
-    if payload[1] != pid {
-        return Err(PidError::WrongPid);
-    }
-
-    Ok(&payload[2..])
 }
